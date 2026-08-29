@@ -1,0 +1,52 @@
+name: lean-ptq-no-placeholders
+
+on:
+  push:
+    branches:
+      - lean-ptq-proof-20260829
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack Lean source
+        run: |
+          mkdir -p formal/singular_ptq_lean_v1
+          tar -xzf formal/singular_ptq_lean_v1.tar.gz -C formal/singular_ptq_lean_v1
+      - name: Install Lean toolchain manager
+        run: |
+          curl https://elan.lean-lang.org/elan-init.sh -sSf | sh -s -- -y --no-modify-path
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Fetch dependencies and cached oleans
+        working-directory: formal/singular_ptq_lean_v1
+        run: |
+          lake update
+          lake exe cache get
+      - name: Build all formal statements
+        working-directory: formal/singular_ptq_lean_v1
+        run: lake build
+      - name: Reject proof placeholders and user axioms
+        working-directory: formal/singular_ptq_lean_v1
+        run: ./scripts/check_no_placeholders.sh
+      - name: Check aggregate import and record theorem inventory
+        working-directory: formal/singular_ptq_lean_v1
+        run: |
+          grep -R -n -E '^(theorem|def) ' --include='*.lean' SingularPTQ.lean SingularPTQ > theorem_inventory.txt
+          lake env lean SingularPTQ.lean 2>&1 | tee lean_check.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: singular-ptq-lean-proof
+          path: |
+            formal/singular_ptq_lean_v1/SingularPTQ.lean
+            formal/singular_ptq_lean_v1/SingularPTQ/
+            formal/singular_ptq_lean_v1/lakefile.lean
+            formal/singular_ptq_lean_v1/lean-toolchain
+            formal/singular_ptq_lean_v1/lake-manifest.json
+            formal/singular_ptq_lean_v1/README.md
+            formal/singular_ptq_lean_v1/PROOF_MANIFEST.md
+            formal/singular_ptq_lean_v1/reports/
+            formal/singular_ptq_lean_v1/theorem_inventory.txt
+            formal/singular_ptq_lean_v1/lean_check.log
