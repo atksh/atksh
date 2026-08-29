@@ -44,7 +44,7 @@ theorem shortenedCoeff_nonnegative
     (A B C : ℝ) (hC : 0 < C) (hdet : B ^ 2 ≤ A * C) :
     0 ≤ shortenedCoeff A B C := by
   unfold shortenedCoeff
-  exact (div_le_iff₀ hC).2 hdet
+  exact sub_nonneg.mpr ((div_le_iff₀ hC).2 hdet)
 
 /-- The global minimum is attained by the stated continuous response. -/
 theorem blockQuadratic_global_min

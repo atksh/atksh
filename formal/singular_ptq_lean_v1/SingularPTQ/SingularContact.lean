@@ -51,8 +51,8 @@ def evenContact (c : ℝ) (k : ℕ) (t : ℝ) : ℝ := c * t ^ (2 * k)
 theorem evenContact_nonnegative (c : ℝ) (k : ℕ) (t : ℝ) (hc : 0 ≤ c) :
     0 ≤ evenContact c k t := by
   unfold evenContact
-  have hpow : 0 ≤ t ^ (2 * k) := by positivity
-  exact mul_nonneg hc hpow
+  have hsq : 0 ≤ t ^ k * t ^ k := mul_self_nonneg (t ^ k)
+  simpa [two_mul, pow_add] using mul_nonneg hc hsq
 
 /-- Two quartic-contact examples can have different zero-fiber geometry. -/
 def productSingularity (u v : ℝ) : ℝ := u ^ 2 * v ^ 2
